@@ -1,0 +1,292 @@
+-- 🍊 SIRIGUELA HUB | FINAL COMPLETO ESTÁVEL
+pcall(function()
+    game:GetService("CoreGui"):FindFirstChild("SiriguelaHub"):Destroy()
+end)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LP = Players.LocalPlayer
+
+-- CORES
+local ORANGE_DARK = Color3.fromRGB(180,90,0)
+local ORANGE_BTN  = Color3.fromRGB(255,140,0)
+local WHITE = Color3.new(1,1,1)
+
+-- GUI
+local Gui = Instance.new("ScreenGui", game.CoreGui)
+Gui.Name = "SiriguelaHub"
+Gui.ResetOnSpawn = false
+
+local Main = Instance.new("Frame", Gui)
+Main.Size = UDim2.new(0,440,0,320)
+Main.Position = UDim2.new(0.05,0,0.15,0)
+Main.BackgroundColor3 = ORANGE_DARK
+Main.BorderSizePixel = 0
+Main.Active = true
+Main.Draggable = true
+
+-- TOP BAR
+local Top = Instance.new("Frame", Main)
+Top.Size = UDim2.new(1,0,0,30)
+Top.BackgroundColor3 = ORANGE_BTN
+Top.BorderSizePixel = 0
+
+local Title = Instance.new("TextLabel", Top)
+Title.Size = UDim2.new(1,-70,1,0)
+Title.Position = UDim2.new(0,10,0,0)
+Title.BackgroundTransparency = 1
+Title.Text = "🍊 Siriguela Hub"
+Title.TextColor3 = WHITE
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 14
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- MINIMIZAR (S)
+local Min = Instance.new("TextButton", Top)
+Min.Size = UDim2.new(0,30,0,30)
+Min.Position = UDim2.new(1,-60,0,0)
+Min.Text = "S"
+Min.BackgroundColor3 = ORANGE_DARK
+Min.TextColor3 = WHITE
+Min.BorderSizePixel = 0
+
+-- FECHAR (X)
+local Close = Instance.new("TextButton", Top)
+Close.Size = UDim2.new(0,30,0,30)
+Close.Position = UDim2.new(1,-30,0,0)
+Close.Text = "X"
+Close.BackgroundColor3 = Color3.fromRGB(160,0,0)
+Close.TextColor3 = WHITE
+Close.BorderSizePixel = 0
+
+Close.MouseButton1Click:Connect(function()
+    Gui:Destroy()
+end)
+
+-- CONTENT
+local Content = Instance.new("Frame", Main)
+Content.Position = UDim2.new(0,0,0,30)
+Content.Size = UDim2.new(1,0,1,-30)
+Content.BackgroundTransparency = 1
+
+local minimized = false
+Min.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    Content.Visible = not minimized
+    Main.Size = minimized and UDim2.new(0,120,0,30) or UDim2.new(0,440,0,320)
+end)
+
+-- ABAS
+local Tabs = Instance.new("Frame", Content)
+Tabs.Size = UDim2.new(0,120,1,0)
+Tabs.BackgroundColor3 = ORANGE_BTN
+Tabs.BorderSizePixel = 0
+
+local function TabButton(text,y,cb)
+    local b = Instance.new("TextButton", Tabs)
+    b.Size = UDim2.new(1,-10,0,28)
+    b.Position = UDim2.new(0,5,0,y)
+    b.Text = text
+    b.BackgroundColor3 = ORANGE_DARK
+    b.TextColor3 = WHITE
+    b.BorderSizePixel = 0
+    b.MouseButton1Click:Connect(cb)
+    return b
+end
+
+-- PÁGINAS
+local function Page()
+    local f = Instance.new("Frame", Content)
+    f.Position = UDim2.new(0,120,0,0)
+    f.Size = UDim2.new(1,-120,1,0)
+    f.Visible = false
+    f.BackgroundTransparency = 1
+    return f
+end
+
+local Troll = Page()
+local Cmds = Page()
+local Tools = Page()
+local Protect = Page()
+
+Troll.Visible = true
+
+TabButton("Troll",10,function()
+    Troll.Visible=true Cmds.Visible=false Tools.Visible=false Protect.Visible=false
+end)
+TabButton("Comandos",45,function()
+    Troll.Visible=false Cmds.Visible=true Tools.Visible=false Protect.Visible=false
+end)
+TabButton("Tools",80,function()
+    Troll.Visible=false Cmds.Visible=false Tools.Visible=true Protect.Visible=false
+end)
+TabButton("Proteção",115,function()
+    Troll.Visible=false Cmds.Visible=false Tools.Visible=false Protect.Visible=true
+end)
+
+-- BOTÃO PADRÃO
+local function Button(parent,text,y,cb)
+    local b = Instance.new("TextButton", parent)
+    b.Size = UDim2.new(1,-20,0,28)
+    b.Position = UDim2.new(0,10,0,y)
+    b.Text = text
+    b.BackgroundColor3 = ORANGE_BTN
+    b.TextColor3 = WHITE
+    b.BorderSizePixel = 0
+    b.MouseButton1Click:Connect(cb)
+end
+
+------------------------------------------------
+-- TROLL
+------------------------------------------------
+local Selected
+
+-- LISTA
+local List = Instance.new("ScrollingFrame", Troll)
+List.Size = UDim2.new(1,-20,0,120)
+List.Position = UDim2.new(0,10,0,10)
+List.CanvasSize = UDim2.new(0,0,0,0)
+List.ScrollBarThickness = 6
+List.BackgroundTransparency = 1
+
+local function RefreshList()
+    for _,v in pairs(List:GetChildren()) do
+        if v:IsA("TextButton") then v:Destroy() end
+    end
+    local y = 0
+    for _,p in pairs(Players:GetPlayers()) do
+        if p ~= LP then
+            local b = Instance.new("TextButton", List)
+            b.Size = UDim2.new(1,-5,0,26)
+            b.Position = UDim2.new(0,0,0,y)
+            b.Text = p.Name
+            b.BackgroundColor3 = ORANGE_DARK
+            b.TextColor3 = WHITE
+            b.BorderSizePixel = 0
+            b.MouseButton1Click:Connect(function()
+                Selected = p
+            end)
+            y += 28
+        end
+    end
+    List.CanvasSize = UDim2.new(0,0,0,y)
+end
+RefreshList()
+Players.PlayerAdded:Connect(RefreshList)
+Players.PlayerRemoving:Connect(RefreshList)
+
+-- VIEW
+local viewing = false
+Button(Troll,"View (Toggle)",140,function()
+    if Selected and Selected.Character then
+        workspace.CurrentCamera.CameraSubject =
+            viewing and LP.Character:FindFirstChildOfClass("Humanoid")
+            or Selected.Character:FindFirstChildOfClass("Humanoid")
+        viewing = not viewing
+    end
+end)
+
+-- FLING SELECIONADO (YEET)
+Button(Troll,"Fling Selecionado",175,function()
+    if not Selected or not Selected.Character or not LP.Character then return end
+    local hrp = LP.Character:FindFirstChild("HumanoidRootPart")
+    local thrp = Selected.Character:FindFirstChild("HumanoidRootPart")
+    if not hrp or not thrp then return end
+    local thrust = Instance.new("BodyThrust", hrp)
+    thrust.Force = Vector3.new(9999,9999,9999)
+    for i=1,60 do
+        hrp.CFrame = thrp.CFrame
+        thrust.Location = thrp.Position
+        RunService.Heartbeat:Wait()
+    end
+    thrust:Destroy()
+end)
+
+-- TOQUE FLING (SCRIPT)
+Button(Troll,"Toque Fling",210,function()
+    loadstring(game:HttpGet("https://pastebin.com/raw/LgZwZ7ZB",true))()
+end)
+
+-- BLACK HOLE
+Button(Troll,"Black Hole",245,function()
+    if not Selected or not Selected.Character then return end
+    local c = Selected.Character:FindFirstChild("HumanoidRootPart")
+    if not c then return end
+    for _,v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and not v:IsDescendantOf(LP.Character) then
+            pcall(function() v.CFrame = c.CFrame end)
+        end
+    end
+end)
+
+------------------------------------------------
+-- COMANDOS
+------------------------------------------------
+Button(Cmds,"Fly (VFly)",10,function()
+    loadstring(game:HttpGet(
+        "https://raw.githubusercontent.com/makkurokurosukescript/VFly-gui/refs/heads/main/VFly%20gui",
+        true))()
+end)
+
+Button(Cmds,"Noclip",45,function()
+    RunService.Stepped:Connect(function()
+        if LP.Character then
+            for _,v in pairs(LP.Character:GetDescendants()) do
+                if v:IsA("BasePart") then v.CanCollide=false end
+            end
+        end
+    end)
+end)
+
+------------------------------------------------
+-- TOOLS
+------------------------------------------------
+Button(Tools,"TP Tool",10,function()
+    local t = Instance.new("Tool")
+    t.Name = "TP Tool"
+    t.RequiresHandle = false
+    t.Activated:Connect(function()
+        local m = LP:GetMouse()
+        if LP.Character then
+            LP.Character.HumanoidRootPart.CFrame =
+                CFrame.new(m.Hit.Position + Vector3.new(0,3,0))
+        end
+    end)
+    t.Parent = LP.Backpack
+end)
+
+Button(Tools,"BTools",45,function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"))()
+end)
+
+Button(Tools,"Sword",80,function()
+    local tool = Instance.new("Tool")
+    tool.Name = "Sword"
+    tool.Parent = LP.Backpack
+end)
+
+------------------------------------------------
+-- PROTEÇÃO
+------------------------------------------------
+Button(Protect,"Anti Kick",10,function()
+    hookmetamethod(game,"__namecall",function(self,...)
+        if getnamecallmethod()=="Kick" then return end
+        return hookmetamethod(game,"__namecall")(self,...)
+    end)
+end)
+
+Button(Protect,"Anti Sit",45,function()
+    if LP.Character then
+        LP.Character:FindFirstChildOfClass("Humanoid").Sit = false
+    end
+end)
+
+Button(Protect,"Anti Hitbox",80,function()
+    if LP.Character then
+        for _,v in pairs(LP.Character:GetDescendants()) do
+            if v:IsA("BasePart") then
+                v.Size = v.Size * 0.7
+            end
+        end
+    end
+end)
